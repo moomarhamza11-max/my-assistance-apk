@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#080e1a">
+
+    <WebView
+        android:id="@+id/webview"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone" />
+
+    <LinearLayout
+        android:id="@+id/setupPanel"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="28dp"
+        android:background="#080e1a">
+
+        <ImageView
+            android:layout_width="86dp"
+            android:layout_height="86dp"
+            android:src="@mipmap/ic_launcher"
+            android:contentDescription="My assistance"
+            android:layout_marginBottom="14dp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="My assistance"
+            android:textColor="#fbbf24"
+            android:textSize="26sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="6dp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="ربط تلقائي مباشر مع ArcMap 10.8 — ميكروفون داخلي بدون مغادرة التطبيق"
+            android:textColor="#cbd5e1"
+            android:textSize="12.5sp"
+            android:gravity="center"
+            android:layout_marginBottom="18dp" />
+
+        <Button
+            android:id="@+id/btnScan"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:text="بحث تلقائي عن الكمبيوتر (Wi-Fi)"
+            android:textColor="#06201a"
+            android:textStyle="bold"
+            android:textSize="14sp"
+            android:backgroundTint="#10b981"
+            android:layout_marginBottom="12dp" />
+
+        <TextView
+            android:id="@+id/scanStatus"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text=""
+            android:textColor="#94a3b8"
+            android:textSize="11.5sp"
+            android:gravity="center"
+            android:layout_marginBottom="8dp" />
+
+        <EditText
+            android:id="@+id/inputUrl"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:background="#0f172a"
+            android:hint="http://10.81.59.37:8765"
+            android:textColor="#f8fafc"
+            android:textColorHint="#64748b"
+            android:paddingLeft="14dp"
+            android:paddingRight="14dp"
+            android:inputType="textUri"
+            android:singleLine="true"
+            android:gravity="center"
+            android:layout_marginBottom="12dp" />
+
+        <EditText
+            android:id="@+id/inputPin"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:background="#0f172a"
+            android:hint="رمز PIN الثابت (6 أرقام)"
+            android:textColor="#fbbf24"
+            android:textColorHint="#64748b"
+            android:inputType="number"
+            android:maxLength="6"
+            android:singleLine="true"
+            android:gravity="center"
+            android:textSize="18sp"
+            android:letterSpacing="0.25"
+            android:layout_marginBottom="16dp" />
+
+        <Button
+            android:id="@+id/btnConnect"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:text="اتصال مباشر وحفظ تلقائي"
+            android:textColor="#061224"
+            android:textStyle="bold"
+            android:textSize="15sp"
+            android:backgroundTint="#38bdf8" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Developed by Mohamed Khalil"
+            android:textColor="#94a3b8"
+            android:textSize="11sp"
+            android:layout_marginTop="24dp" />
+    </LinearLayout>
+
+    <ImageButton
+        android:id="@+id/btnSettings"
+        android:layout_width="38dp"
+        android:layout_height="38dp"
+        android:layout_gravity="top|left"
+        android:layout_margin="10dp"
+        android:background="#990f172a"
+        android:src="@android:drawable/ic_menu_manage"
+        android:tint="#fbbf24"
+        android:contentDescription="إعدادات الاتصال"
+        android:visibility="gone" />
+</FrameLayout>
