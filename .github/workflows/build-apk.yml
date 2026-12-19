@@ -31,6 +31,12 @@ jobs:
             FOUND=$(find . -maxdepth 3 -type d -name "app" | head -n 1)
             echo "dir=$(dirname "$FOUND")" >> "$GITHUB_OUTPUT"
           fi
+      - name: Fix Kotlin stdlib duplicate
+        working-directory: ${{ steps.prep.outputs.dir }}
+        run: |
+          if ! grep -q 'kotlin-bom' app/build.gradle; then
+            sed -i "s|implementation 'androidx.appcompat:appcompat:1.7.0'|implementation platform('org.jetbrains.kotlin:kotlin-bom:1.8.22')\n    implementation 'androidx.appcompat:appcompat:1.7.0'|" app/build.gradle
+          fi
       - name: Build Debug APK
         working-directory: ${{ steps.prep.outputs.dir }}
         run: gradle assembleDebug --no-daemon
