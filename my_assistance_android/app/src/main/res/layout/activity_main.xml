@@ -45,6 +45,17 @@
             android:layout_marginBottom="18dp" />
 
         <Button
+            android:id="@+id/btnQrScan"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:text="مسح رمز QR للربط الفوري"
+            android:textColor="#061224"
+            android:textStyle="bold"
+            android:textSize="15sp"
+            android:backgroundTint="#f59e0b"
+            android:layout_marginBottom="10dp" />
+
+        <Button
             android:id="@+id/btnScan"
             android:layout_width="match_parent"
             android:layout_height="48dp"

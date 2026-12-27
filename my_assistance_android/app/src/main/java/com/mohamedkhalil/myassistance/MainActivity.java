@@ -29,6 +29,9 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.activity.result.ActivityResultLauncher;
+import com.journeyapps.barcodescanner.ScanContract;
+import com.journeyapps.barcodescanner.ScanOptions;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 
@@ -66,6 +69,14 @@ public class MainActivity extends AppCompatActivity {
     private File recFile;
     private boolean isRecording = false;
     private ExecutorService scanPool;
+    private final ActivityResultLauncher<ScanOptions> qrLauncher =
+            registerForActivityResult(new ScanContract(), result -> {
+                if (result != null && result.getContents() != null) {
+                    if (!handleQrPayload(result.getContents())) {
+                        Toast.makeText(MainActivity.this, "الرمز غير صالح — امسح رمز QR من نافذة «موبايل» على الكمبيوتر", Toast.LENGTH_LONG).show();
+                    }
+                }
+            });
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -123,6 +134,10 @@ public class MainActivity extends AppCompatActivity {
         inputUrl.setText(savedUrl);
         inputPin.setText(savedPin);
 
+        Button btnQrScan = findViewById(R.id.btnQrScan);
+        if (btnQrScan != null) {
+            btnQrScan.setOnClickListener(v -> startInAppQrScan());
+        }
         btnScan.setOnClickListener(v -> discoverPcOnWifi());
 
         btnConnect.setOnClickListener(v -> {
@@ -147,9 +162,12 @@ public class MainActivity extends AppCompatActivity {
             setupPanel.setVisibility(View.VISIBLE);
         });
 
-        // Instant auto-connect on every launch!
-        if (!savedUrl.isEmpty() && !savedPin.isEmpty()) {
-            openServer(savedUrl, savedPin);
+        // Handle direct QR deep-link (myassistance://connect?h=IP&t=PORT&p=PIN)
+        if (!handleDeepLink(getIntent())) {
+            // Instant auto-connect on every launch!
+            if (!savedUrl.isEmpty() && !savedPin.isEmpty()) {
+                openServer(savedUrl, savedPin);
+            }
         }
     }
 
@@ -347,6 +365,75 @@ public class MainActivity extends AppCompatActivity {
                 }
             });
         }
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        handleDeepLink(intent);
+    }
+
+    private void startInAppQrScan() {
+        ScanOptions opts = new ScanOptions();
+        opts.setDesiredBarcodeFormats(ScanOptions.QR_CODE);
+        opts.setPrompt("وجّه الكاميرا نحو رمز QR في نافذة «موبايل» على الكمبيوتر");
+        opts.setBeepEnabled(true);
+        opts.setOrientationLocked(true);
+        opts.setBarcodeImageEnabled(false);
+        qrLauncher.launch(opts);
+    }
+
+    private boolean handleDeepLink(Intent intent) {
+        if (intent == null) return false;
+        Uri data = intent.getData();
+        if (data == null) return false;
+        if (!"myassistance".equalsIgnoreCase(data.getScheme())) return false;
+        return handleQrPayload(data.toString());
+    }
+
+    private boolean handleQrPayload(String raw) {
+        if (raw == null || raw.trim().isEmpty()) return false;
+        Uri data = Uri.parse(raw.trim());
+        String scheme = data.getScheme() == null ? "" : data.getScheme().toLowerCase();
+        String url = "";
+        String pin = "";
+        if ("myassistance".equals(scheme)) {
+            url = data.getQueryParameter("u");
+            if (url == null || url.trim().isEmpty()) url = data.getQueryParameter("url");
+            String host = data.getQueryParameter("h");
+            if (host == null || host.trim().isEmpty()) host = data.getQueryParameter("host");
+            String port = data.getQueryParameter("t");
+            if (port == null || port.trim().isEmpty()) port = data.getQueryParameter("port");
+            pin = data.getQueryParameter("p");
+            if (pin == null || pin.trim().isEmpty()) pin = data.getQueryParameter("pin");
+            if ((url == null || url.trim().isEmpty()) && host != null && !host.trim().isEmpty()) {
+                String pStr = (port != null && !port.trim().isEmpty()) ? port.trim() : "8765";
+                url = "http://" + host.trim() + ":" + pStr;
+            }
+        } else if ("http".equals(scheme) || "https".equals(scheme)) {
+            String host = data.getHost();
+            int port = data.getPort();
+            if (host != null && !host.trim().isEmpty()) {
+                url = scheme + "://" + host.trim() + (port > 0 ? (":" + port) : "");
+            }
+            pin = data.getQueryParameter("p");
+            if (pin == null || pin.trim().isEmpty()) pin = data.getQueryParameter("pin");
+        } else {
+            return false;
+        }
+        if (url == null || url.trim().isEmpty() || pin == null || pin.trim().isEmpty()) return false;
+        url = url.trim();
+        pin = pin.trim();
+        if (!url.startsWith("http://") && !url.startsWith("https://")) url = "http://" + url;
+        if (url.endsWith("/")) url = url.substring(0, url.length() - 1);
+        SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
+        prefs.edit().putString(KEY_URL, url).putString(KEY_PIN, pin).apply();
+        if (inputUrl != null) inputUrl.setText(url);
+        if (inputPin != null) inputPin.setText(pin);
+        Toast.makeText(this, "✓ تم الربط بالتطبيق مباشرة!", Toast.LENGTH_SHORT).show();
+        openServer(url, pin);
+        return true;
     }
 
     private void openServer(String url, String pin) {
